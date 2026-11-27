@@ -215,6 +215,8 @@ El flujo que sigue el filtro es el siguiente:
 
 ### Resultados 
 
+Los resultados se pueden observar en estos GIF: [GIF 1](https://github.com/Darknight99V/VC/blob/38d24250ee17ffa803f583d8778afd54d0934504/P5/gifs/edad1.gif) y [GIF 2](https://github.com/Darknight99V/VC/blob/38d24250ee17ffa803f583d8778afd54d0934504/P5/gifs/edad2.gif). También se puede observar en formato vídeo en los siguientes enlaces: [Vídeo 1](https://github.com/Darknight99V/VC/tree/a8f47bbccd7f9e091b2868512736626c971be753/P5/videos) y [Vídeo 2](https://github.com/Darknight99V/VC/blob/a8f47bbccd7f9e091b2868512736626c971be753/P5/videos/edad-2.mov).
+
 <br><br>
 
 ## Filtro 2: Juego de la pelota
@@ -260,9 +262,9 @@ Tras esto, se pudo observar un mejor rendimiento en el juego pero una menor robu
 
 ### Resultados
 
-A continuación, se puede observar un GIF de grabación de pantalla del juego con el modelo MTCNN. Nótese los saltos entre *frames*.
+A continuación, se puede observar un GIF de grabación de pantalla del juego con el modelo MTCNN clicando [aquí](https://github.com/Darknight99V/VC/blob/38d24250ee17ffa803f583d8778afd54d0934504/P5/gifs/pelota2.gif). En el [vídeo](https://github.com/Darknight99V/VC/blob/a8f47bbccd7f9e091b2868512736626c971be753/P5/videos/pelota-1.mov) se puede observar mejor la pérdida de *FPS*.
 
-Por otro lado, se puede observar un GIF de grabación de pantalla del juego con el modelo DNN + Haar. Nótese la pérdida de *landarmks* momentáneamente. 
+Por otro lado, se puede observar un GIF de grabación de pantalla del juego con el modelo DNN + Haar clicando [aquí](https://github.com/Darknight99V/VC/blob/38d24250ee17ffa803f583d8778afd54d0934504/P5/gifs/pelota1.gif). En el [vídeo](https://github.com/Darknight99V/VC/blob/a8f47bbccd7f9e091b2868512736626c971be753/P5/videos/pelota-2.mov) se puede observar mejor la pérdida de *landmarks* momentáneamente. 
 
 <br><br>
 
