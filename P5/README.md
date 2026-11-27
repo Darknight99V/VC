@@ -55,8 +55,9 @@ def build_model():
     return m
 ```
 
+Esto que se muestra a continuación es un diagrama de la arquitectura del modelo *MobileNetv3Small* y se incluye además los cambios antes mencionados para llevar a cabo el *Transfer Learning*.
 
-(esquema)
+![Arquitectura](https://github.com/Darknight99V/VC/blob/b11fbf0a31f753972ad35a9f446111da69787046/P5/diagrama_transfer_learning.png)
 
 Antes de comenzar con el entrenamiento, se tuvo que realizar una preparación del dataset, que consistió en dos fases principales:
 
@@ -317,7 +318,7 @@ Los resultados obtenidos se pueden observar en las siguientes imágenes.
 
 Se puede apreciar que DeepFace desempeña un mejor rendimiento cuando se trata de identificar a adultos de entre 21 y 40 años, sobresaliendo concretamente el rango de 21-30 años. Sin embargo, para edades superiores, empieza a perder mucha precisión, dejando de acertar a partir de 50 años. Su precisión global es mayor que el modelo entrenado por nosotros, por un 13.34%. Asimismo, no detecta a nadie fuera de los rangos establecidos por el conjunto de datos. 
 
-Por otro lado, el modelo entrenado por nosotros presenta un menor tiempo de ejecución, siendo aproximadamente 2.3 veces más rápido. Se puede observar en la matriz de confusión que el modelo predice, sobretodo en jóvenes de entre 18 y 30 años, edades fuera de los rangos establecidos. Esto se debe a que el modelo tiende a predecir edades menores a los 18 años cuando se pone a prueba. A pesar de tener una menor precisión, el modelo no muestra una concentración tan grande de predicciones de entre 21-40 años, si no que se encuentra más repartida a lo largo de los distintos rangos. 
+Por otro lado, el modelo entrenado por nosotros presenta un menor tiempo de ejecución, siendo aproximadamente 2.3 veces de media más rápido. Se puede observar en la matriz de confusión que el modelo predice, sobretodo en jóvenes de entre 18 y 30 años, edades fuera de los rangos establecidos. Esto se debe a que el modelo tiende a predecir edades menores a los 18 años cuando se pone a prueba. A pesar de tener una menor precisión, el modelo no muestra una concentración tan grande de predicciones de entre 21-40 años, si no que se encuentra más repartida a lo largo de los distintos rangos. 
 
 <br><br>
 
