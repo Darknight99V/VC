@@ -268,7 +268,7 @@ Por otro lado, se puede observar un GIF de grabación de pantalla del juego con 
 
 <br><br>
 
-### Comparación del modelo entrenado con Deepface Analyze
+## Comparación del modelo entrenado con Deepface Analyze
 
 #### Dataset para comparación
 
