@@ -35,7 +35,24 @@ Para el entrenamiento del modelo se ha usado el siguiente dataset [UTKFace](http
 
 La selección del modelo a entrenar se basó en dos factores fundamentales: el número de imágenes con que contaba el dataset y el hecho de que, al no disponer de GPU, el entrenamiento se realizaría en Google Colab. Por otro lado, también se debía considerar que el modelo sería utilizado para realizar predicciones en tiempo real, utilizando CPU, por lo que debía ser ligero. Además, como se utilizaría *Torch* para el entrenamiento, se consideró oportuno que el modelo estuviera incluido en la librería de *Torchvision* que se suele utilizar conjuntamente a *Torch*. Entonces, teniendo en cuenta estos factores se consultó a la IA sobre qué modelos de los incluidos en dicha librería se ajustaría mejor a la situación descrita. 
 
-Finalmente, el modelo seleccionado fue *MobileNetV3-Small* que ha sido preentrenado en ImageNet y tiene alrededor de 2,5 M de parámetros. No se hizo un entrenamiento desde cero, sino que se utilizó la técnica de *transfer learning*. (explicar mejor)
+Finalmente, el modelo seleccionado fue *MobileNetV3-Small* que ha sido preentrenado en ImageNet y tiene alrededor de 2,5 M de parámetros. No se hizo un entrenamiento desde cero, sino que se utilizó la técnica de *transfer learning*. Esta técnica se aplicó sustituyendo el clasificador original por una nueva cabeza de regresión que está formada por una capa lineal de 256 neuronas, una activación Hardswish, una capa Dropout con probabilidad del 30% y una capa lineal final con una única salida, que se trata de la edad estimada.
+
+```Python
+def build_model():
+    m = mobilenet_v3_small(
+        weights=MobileNet_V3_Small_Weights.IMAGENET1K_V1
+    )
+    in_f = m.classifier[0].in_features
+
+    m.classifier = nn.Sequential(
+        nn.Linear(in_f, 256),
+        nn.Hardswish(),
+        nn.Dropout(0.3),
+        nn.Linear(256, 1)
+    )
+    return m
+```
+
 
 (esquema)
 
@@ -86,10 +103,51 @@ El split del dataset quedó así:
 train n=15554  edad media=33.4  mediana=30
 val   n= 3333  edad media=33.3  mediana=30
 test  n= 3334  edad media=33.3  mediana=30
-Total válidas: 22221  ->  15554/3333/3334 (70%/15%/15%)
+Total válidas: 22221  ->  15554/3333/3334 (70%/15%/15%) 
 
 
 ##### Entrenamiento y resultados
+
+Antes de comenzar con el entrenamiento, se carga el dataset ya preparado y se definen las transformaciones que se van a hacer a cada subconjunto, que son las siguientes:
+
+```python
+train_tfm = transforms.Compose([
+    transforms.Resize((IMG_SIZE + 16, IMG_SIZE + 16)),
+    transforms.RandomResizedCrop(IMG_SIZE, scale=(0.85, 1.0), ratio=(0.95, 1.05)),
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(8),
+    transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.1),
+    transforms.ToTensor(), norm,
+])
+eval_tfm = transforms.Compose([transforms.Resize((IMG_SIZE, IMG_SIZE)), transforms.ToTensor(), norm])
+```
+
+Después se definen los loaders:
+
+```python
+train_loader = DataLoader(AgeDataset("train", train_tfm), shuffle=True,  drop_last=True, **kw)
+val_loader   = DataLoader(AgeDataset("val",   eval_tfm),  shuffle=False, **kw)
+test_loader  = DataLoader(AgeDataset("test",  eval_tfm),  shuffle=False, **kw)
+```
+
+Los parámetros utilizados en el entrenamiento fueron los siguientes:
+
+| Parámetros |
+| :--- | :--- |
+| **Épocas** | 25 |
+| **Optimizador** | `AdamW` 
+| **Weight decay** | `0.0001` |
+| **Tamaño de imagen** | 224x224 |
+| **Función de pérdida** | `SmoothL1Loss`
+
+Las 25 épocas que se ha entrenado el modelo se ha dividido en 2 fases. En las 3 primeras épocas, el *backbone*, es decir las capas convolucionales originales del modelo, permanecían congeladas mientras se entrenaba el nuevo clasificador. El ***learning rate*** en esta fase era de 0.001.
+
+Luego, en las épocas restantes, se descongelan las capas originales y se entrena toda la red. Para esta fase se utiliza un ***learning rate*** diferencial de 0.0003 y el de la cabeza permanece igual.
+
+La métrica principal que se utiliza para evaluar al modelo es MAE (error medio absoluto). Después de cada época se aplica sobre el conjunto de validación. Al final, en modelo se evalúa sobre el conjunto de test.
+
+
+
 
 
 
