@@ -25,7 +25,12 @@ Las ideas propuestas son, respectivamente:
 
 ### Selección del dataset
 
-Para el entrenamiento del modelo se ha usado el siguiente dataset [UTKFace](https://susanqq.github.io/UTKFace/) debido a su viabilidad técnica al poseer un número moderado de imágenes, aproximadamente 20.000, y tener anotado la edad exacta de la persona en la imagen, además de tener una sola persona por imagen. En primer lugar, se intentó obtener el dataset con las caras alineadas y recortadas ("Aligned&Cropped Faces"). Sin embargo, tras descubrir que el enlace no funcionaba, se pasó a descargar el dataset de ["In-the-wild Faces"](https://drive.google.com/drive/folders/1HROmgviy4jUUUaCdvvrQ8PcqtNg2jn3G). Este conjunto de datos tiene las etiquetas en los nombres de los archivos, con el siguiente formato: *[age]_[gender]_[race]_[date&time].jpg*. Para este caso, solo interesa la edad.
+Para el entrenamiento del modelo se ha usado el siguiente dataset [UTKFace](https://susanqq.github.io/UTKFace/) debido a su viabilidad técnica al poseer un número moderado de imágenes, aproximadamente 20.000, y tener anotado la edad exacta de la persona en la imagen, además de tener una sola persona por imagen. En primer lugar, se intentó obtener el dataset con las caras alineadas y recortadas ("Aligned&Cropped Faces"). Sin embargo, tras descubrir que el enlace no funcionaba, se pasó a descargar el dataset de ["In-the-wild Faces"](https://drive.google.com/drive/folders/1HROmgviy4jUUUaCdvvrQ8PcqtNg2jn3G). Este conjunto de datos tiene las etiquetas en los nombres de los archivos, con el siguiente formato: `[age]_[gender]_[race]_[date&time].jpg` Para este caso, solo interesa la edad.
+
+La distribución de población del dataset se puede apreciar en la siguiente imagen.
+
+![Distribución de población dataset de entrenamiento](https://github.com/Darknight99V/VC/blob/88915e6cd510a30fcb7250f63dba7fd3603a4cac/P5/poblation_distribution.png)
+
 <br><br>
 
 ### Selección de modelo y entrenamiento
@@ -265,13 +270,52 @@ Por otro lado, se puede observar un GIF de grabación de pantalla del juego con 
 
 #### Dataset para comparación
 
+Se eligió un dataset distinto del usado para el entrenamiento de nuestro modelo para una comparativa justa, que se puede encontrar [aquí](https://www.kaggle.com/datasets/trainingdatapro/age-detection-human-faces-18-60-years). Este dataset se eligió por sus pocas imágenes y que posee un rango de edad estimada, siendo así un candidato más que idóneo para la comparación debido a que el propósito del primer "filtro" es detectar un rango de edad. 
+
+Por ello, se procedió a asegurarse que los datos están limpios y a estudiar su distribución. Además, se redimensionaron las imágenes a 224x224 porque son las dimensiones que recibe el modelo que se ha entrenado. 
+
+```python
+base_dir = "age_detection/"
+ruta_salida = "age_comparation/"
+extensiones_validas = {".jpg", ".jpeg", ".png"}
+clases_validas = ["18-20", "21-30", "31-40", "41-50", "51-60"]
+
+rutas, etiquetas = cargar_dataset(
+    base_dir=base_dir,
+    ruta_salida=ruta_salida,
+    clases_validas=clases_validas,
+    extensiones=extensiones_validas,
+    img_size=224
+)
+```
+
 ![Distribución Dataset](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/distribucion_dataset.png)
 
 ### Comparación y resultados
 
+Tras esto, se procede con la comparativa. Se extraen los siguientes datos:
+
+- Latencia total
+- Latencia media
+- Matriz de confusión normalizada
+- Accuracy
+- Fallos totales
+
+Se considera un fallo que haya detectado una edad que no esté en los rangos establecidos. 
+
+Los resultados obtenidos se pueden observar en las siguientes imágenes.
+
 ![Matriz de confusión 1](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/cm_DeepFace.png)
 
+![Métricas DeepFace](https://github.com/Darknight99V/VC/blob/88915e6cd510a30fcb7250f63dba7fd3603a4cac/P5/metrics_deepface.png)
+
 ![Matriz de confusión 2](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/cm_Mi_Modelo.png)
+
+![Métricas modelo propio](https://github.com/Darknight99V/VC/blob/88915e6cd510a30fcb7250f63dba7fd3603a4cac/P5/metrics_my_model.png)
+
+Se puede apreciar que DeepFace desempeña un mejor rendimiento cuando se trata de identificar a adultos de entre 21 y 40 años, sobresaliendo concretamente el rango de 21-30 años. Sin embargo, para edades superiores, empieza a perder mucha precisión, dejando de acertar a partir de 50 años. Su precisión global es mayor que el modelo entrenado por nosotros, por un 13.34%. Asimismo, no detecta a nadie fuera de los rangos establecidos por el conjunto de datos. 
+
+Por otro lado, el modelo entrenado por nosotros presenta un menor tiempo de ejecución, siendo aproximadamente 2.3 veces más rápido. Se puede observar en la matriz de confusión que el modelo predice, sobretodo en jóvenes de entre 18 y 30 años, edades fuera de los rangos establecidos. Esto se debe a que el modelo tiende a predecir edades menores a los 18 años cuando se pone a prueba. A pesar de tener una menor precisión, el modelo no muestra una concentración tan grande de predicciones de entre 21-40 años, si no que se encuentra más repartida a lo largo de los distintos rangos. 
 
 <br><br>
 
