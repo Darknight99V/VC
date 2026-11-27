@@ -21,7 +21,7 @@ Las ideas propuestas son, respectivamente:
 
 <br><br>
 
-## Filtro 1
+## Filtro 1: Predicción de la edad
 
 <br><br>
 
@@ -32,6 +32,71 @@ Para el entrenamiento del modelo se ha usado el siguiente dataset [UTKFace](http
 <br><br>
 
 ### Selección de modelo y entrenamiento
+
+La selección del modelo a entrenar se basó en dos factores fundamentales: el número de imágenes con que contaba el dataset y el hecho de que, al no disponer de GPU, el entrenamiento se realizaría en Google Colab. Por otro lado, también se debía considerar que el modelo sería utilizado para realizar predicciones en tiempo real, utilizando CPU, por lo que debía ser ligero. Además, como se utilizaría *Torch* para el entrenamiento, se consideró oportuno que el modelo estuviera incluido en la librería de *Torchvision* que se suele utilizar conjuntamente a *Torch*. Entonces, teniendo en cuenta estos factores se consultó a la IA sobre qué modelos de los incluidos en dicha librería se ajustaría mejor a la situación descrita. 
+
+Finalmente, el modelo seleccionado fue *MobileNetV3-Small* que ha sido preentrenado en ImageNet y tiene alrededor de 2,5 M de parámetros. No se hizo un entrenamiento desde cero, sino que se utilizó la técnica de *transfer learning*. (explicar mejor)
+
+(esquema)
+
+Antes de comenzar con el entrenamiento, se tuvo que realizar una preparación del dataset, que consistió en dos fases principales:
+
+1. Detección, selección y alineamiento de caras
+2. División del dataset
+
+##### Detección, selección y alineamiento de caras
+
+En esta fase se recorren las imágenes originales y se detectan los rostros utilizando MTCNN, de manera que si hay varios rostros en la imagen, se selecciona el principal. Por otro lado, también se asegura que no se incluyan muestras que puedan perjudicar al entrenamiento. Esto se hace descartando aquellas muestras cuyo nivel de confianza, proveniente de la detección facial con MTCNN, no superen el 0.9. 
+
+Adicionalmente, se hace una adaptación de tamaño de las imágenes para que cumplan con el tamaño por defecto que acepta MobileNetV3-Small, que es 224x224. Finalmente, se alinean las caras utilizando los *landmarks* que proporciona MTCNN de acuerdo con una plantilla fija con los 5 landmarks que se obtiene de ArcFace. 
+
+##### División del dataset
+
+Para realizar esta división se hace uso de la siguiente función:
+
+```Python
+def step_split(args):
+    from sklearn.model_selection import train_test_split
+    meta = pd.read_csv(f"{OUT_DIR}/meta.csv")
+    df = meta[meta.status == "ok"].drop_duplicates("file").reset_index(drop=True)
+    bins = np.minimum(df["age"].values // 10, 8)
+    idx = np.arange(len(df))
+    tr_idx, rest = train_test_split(idx, test_size=1 - SPLIT[0], stratify=bins, random_state=SEED)
+    va_idx, te_idx = train_test_split(rest, test_size=SPLIT[2] / (SPLIT[1] + SPLIT[2]),
+                                      stratify=bins[rest], random_state=SEED)
+    for name, ix in [("train", tr_idx), ("val", va_idx), ("test", te_idx)]:
+        d = f"{OUT_DIR}/{name}"
+        os.makedirs(d, exist_ok=True)
+        sub = df.iloc[ix].copy()
+        for fn in sub["file"]:
+            shutil.copy2(f"{OUT_DIR}/all/{fn}", f"{d}/{fn}")
+        sub["age_norm"] = (sub["age"] / 100.0).round(4)
+        sub = sub[["file", "age", "age_norm", "gender", "race"]]
+        sub.to_csv(f"{OUT_DIR}/labels_{name}.csv", index=False)
+        print(f"{name:5s} n={len(sub):5d}  edad media={sub.age.mean():.1f}  mediana={sub.age.median():.0f}")
+    print(f"Total válidas: {len(df)}  ->  {len(tr_idx)}/{len(va_idx)}/{len(te_idx)} "
+          f"({len(tr_idx)/len(df):.0%}/{len(va_idx)/len(df):.0%}/{len(te_idx)/len(df):.0%})")
+
+```
+
+Esta función además de dividir las imágenes en los directorios de **test/**, **train/** y **val/**, realiza una estratificación de las imágenes, de manera que los grupos de edad que hay en el dataset se repartan de manera más o menos uniforme en los tres directorios nombrados. A su vez, esta función también crea tres archivos CSV que contienen las etiquetas de las imágenes de cada uno de los subconjuntos **test/**, **train/** y **val/**.
+
+El split del dataset quedó así:
+
+train n=15554  edad media=33.4  mediana=30
+val   n= 3333  edad media=33.3  mediana=30
+test  n= 3334  edad media=33.3  mediana=30
+Total válidas: 22221  ->  15554/3333/3334 (70%/15%/15%)
+
+
+##### Entrenamiento y resultados
+
+
+
+
+
+
+
 
 <br><br>
 
