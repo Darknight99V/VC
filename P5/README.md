@@ -23,12 +23,9 @@ Las ideas propuestas son, respectivamente:
 
 ## Filtro 1: Predicción de la edad
 
-<br><br>
-
-### Selección y limpieza del dataset
+### Selección del dataset
 
 Para el entrenamiento del modelo se ha usado el siguiente dataset [UTKFace](https://susanqq.github.io/UTKFace/) debido a su viabilidad técnica al poseer un número moderado de imágenes, aproximadamente 20.000, y tener anotado la edad exacta de la persona en la imagen, además de tener una sola persona por imagen. En primer lugar, se intentó obtener el dataset con las caras alineadas y recortadas ("Aligned&Cropped Faces"). Sin embargo, tras descubrir que el enlace no funcionaba, se pasó a descargar el dataset de ["In-the-wild Faces"](https://drive.google.com/drive/folders/1HROmgviy4jUUUaCdvvrQ8PcqtNg2jn3G). Este conjunto de datos tiene las etiquetas en los nombres de los archivos, con el siguiente formato: *[age]_[gender]_[race]_[date&time].jpg*. Para este caso, solo interesa la edad.
-
 <br><br>
 
 ### Selección de modelo y entrenamiento
@@ -60,12 +57,14 @@ Antes de comenzar con el entrenamiento, se tuvo que realizar una preparación de
 
 1. Detección, selección y alineamiento de caras
 2. División del dataset
+<br><br>
 
 #### Detección, selección y alineamiento de caras
 
 En esta fase se recorren las imágenes originales y se detectan los rostros utilizando MTCNN, de manera que si hay varios rostros en la imagen, se selecciona el principal. Por otro lado, también se asegura que no se incluyan muestras que puedan perjudicar al entrenamiento. Esto se hace descartando aquellas muestras cuyo nivel de confianza, proveniente de la detección facial con MTCNN, no superen el 0.9. 
 
 Adicionalmente, se hace una adaptación de tamaño de las imágenes para que cumplan con el tamaño por defecto que acepta MobileNetV3-Small, que es 224x224. Finalmente, se alinean las caras utilizando los *landmarks* que proporciona MTCNN de acuerdo con una plantilla fija con los 5 landmarks que se obtiene de ArcFace. 
+<br><br>
 
 #### División del dataset
 
@@ -100,11 +99,12 @@ Esta función además de dividir las imágenes en los directorios de **test/**, 
 
 El split del dataset quedó así:
 
+```
 train n=15554  edad media=33.4  mediana=30
 val   n= 3333  edad media=33.3  mediana=30
 test  n= 3334  edad media=33.3  mediana=30
 Total válidas: 22221  ->  15554/3333/3334 (70%/15%/15%) 
-
+```
 
 #### Entrenamiento y resultados
 
@@ -145,23 +145,66 @@ Las 25 épocas que se ha entrenado el modelo se ha dividido en 2 fases. En las 3
 Luego, en las épocas restantes, se descongelan las capas originales y se entrena toda la red. Para esta fase se utiliza un ***learning rate*** diferencial de 0.0003 y el de la cabeza permanece igual.
 
 La métrica principal que se utiliza para evaluar al modelo es MAE (error medio absoluto). Después de cada época se aplica sobre el conjunto de validación. Al final, en modelo se evalúa sobre el conjunto de test.
+<br><br>
 
 Estos fueron los resultados del entrenamiento:
 
-![Results]([./graficas_entrenamiento.png](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/gráficas_entrenamiento.png))
+![Result](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/gráficas_entrenamiento.png)
 
+En la gráfica de la izquierda se puede apreciar la evolución del MAE, que en las últimas épocas se estabiliza alrededor de 5,2 años. Esto quiere decir que al predecir la edad de una persona, el error se va a encontrar entorno a 5 años, aproximadamente. Además, por esta misma evolución, el modelo no va a poder mejorar más.
 
-
-
-
-
-
-
+En cuanto a la gráfica de la derecha, en ella se puede visualizar el comportamiento del modelo al estimar las edades. La línea central roja representa la predicción perfecta, donde la edad real y la predicha coinciden. Como se puede observar, la correlación es positiva, lo que indica que el modelo ha aprendido correctamente a distinguir características que permiten distinguir entre edades. Por otro lado, se puede apreciar que el modelo detecta peor las edades de los individuos que superan los 50 años, esto se puede deber a que la mayoría de muestras se encuentran entre los 20 y los 40 años, por lo que el modelo tiende hacia esas edades.
 
 
 <br><br>
 
 ### Pipeline del filtro
+
+El flujo que sigue el filtro es el siguiente:
+
+```text
+┌──────────────────────┐
+│    Frame del vídeo   │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  Detección de caras  │
+│       (MTCNN)        │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│    Recorte de caras  │
+│      detectadas      │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│   Predicción de edad │
+│     (MobileNetV3)    │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│ Clasificación por    │
+│   rango de edad      │
+└──────────┬───────────┘
+           │
+       ┌───┴───┐
+       ▼       ▼
+┌───────────┐ ┌───────────────┐
+│ Mostrar   │ │ Aplicar filtro│
+│ resultado │ │ según la edad │
+└─────┬─────┘ └───────┬───────┘
+      │               │
+      └───────┬───────┘
+              ▼
+┌──────────────────────┐
+│   Mostrar frame      │
+│     procesado        │
+└──────────────────────┘
+```
 
 <br><br>
 
@@ -169,9 +212,7 @@ Estos fueron los resultados del entrenamiento:
 
 <br><br>
 
-## Filtro 2
-
-<br><br>
+## Filtro 2: Juego de la pelota
 
 ### Lógica del juego
 
