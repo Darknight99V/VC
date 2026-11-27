@@ -61,13 +61,13 @@ Antes de comenzar con el entrenamiento, se tuvo que realizar una preparación de
 1. Detección, selección y alineamiento de caras
 2. División del dataset
 
-##### Detección, selección y alineamiento de caras
+#### Detección, selección y alineamiento de caras
 
 En esta fase se recorren las imágenes originales y se detectan los rostros utilizando MTCNN, de manera que si hay varios rostros en la imagen, se selecciona el principal. Por otro lado, también se asegura que no se incluyan muestras que puedan perjudicar al entrenamiento. Esto se hace descartando aquellas muestras cuyo nivel de confianza, proveniente de la detección facial con MTCNN, no superen el 0.9. 
 
 Adicionalmente, se hace una adaptación de tamaño de las imágenes para que cumplan con el tamaño por defecto que acepta MobileNetV3-Small, que es 224x224. Finalmente, se alinean las caras utilizando los *landmarks* que proporciona MTCNN de acuerdo con una plantilla fija con los 5 landmarks que se obtiene de ArcFace. 
 
-##### División del dataset
+#### División del dataset
 
 Para realizar esta división se hace uso de la siguiente función:
 
@@ -106,7 +106,7 @@ test  n= 3334  edad media=33.3  mediana=30
 Total válidas: 22221  ->  15554/3333/3334 (70%/15%/15%) 
 
 
-##### Entrenamiento y resultados
+#### Entrenamiento y resultados
 
 Antes de comenzar con el entrenamiento, se carga el dataset ya preparado y se definen las transformaciones que se van a hacer a cada subconjunto, que son las siguientes:
 
@@ -132,13 +132,13 @@ test_loader  = DataLoader(AgeDataset("test",  eval_tfm),  shuffle=False, **kw)
 
 Los parámetros utilizados en el entrenamiento fueron los siguientes:
 
-| Parámetros |
+| Parámetro | Valor |
 | :--- | :--- |
 | **Épocas** | 25 |
 | **Optimizador** | `AdamW` 
 | **Weight decay** | `0.0001` |
 | **Tamaño de imagen** | 224x224 |
-| **Función de pérdida** | `SmoothL1Loss`
+| **Función de pérdida** | `SmoothL1Loss` |
 
 Las 25 épocas que se ha entrenado el modelo se ha dividido en 2 fases. En las 3 primeras épocas, el *backbone*, es decir las capas convolucionales originales del modelo, permanecían congeladas mientras se entrenaba el nuevo clasificador. El ***learning rate*** en esta fase era de 0.001.
 
@@ -146,6 +146,9 @@ Luego, en las épocas restantes, se descongelan las capas originales y se entren
 
 La métrica principal que se utiliza para evaluar al modelo es MAE (error medio absoluto). Después de cada época se aplica sobre el conjunto de validación. Al final, en modelo se evalúa sobre el conjunto de test.
 
+Estos fueron los resultados del entrenamiento:
+
+![Results]([./graficas_entrenamiento.png](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/gráficas_entrenamiento.png))
 
 
 
@@ -214,6 +217,22 @@ Tras esto, se pudo observar un mejor rendimiento en el juego pero una menor robu
 A continuación, se puede observar un GIF de grabación de pantalla del juego con el modelo MTCNN. Nótese los saltos entre *frames*.
 
 Por otro lado, se puede observar un GIF de grabación de pantalla del juego con el modelo DNN + Haar. Nótese la pérdida de *landarmks* momentáneamente. 
+
+<br><br>
+
+### Comparación del modelo entrenado con Deepface Analyze
+
+#### Dataset para comparación
+
+![Distribución Dataset](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/distribucion_dataset.png)
+
+### Comparación y resultados
+
+![Matriz de confusión 1](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/cm_DeepFace.png)
+
+![Matriz de confusión 2](https://github.com/Darknight99V/VC/blob/1b677a9a5d24ec92a09b6bed0e629896b57ff70a/P5/cm_Mi_Modelo.png)
+
+<br><br>
 
 ## Uso de IA
 
